@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scandocument.local/schemas/extracted-output.json",
+  "title": "SCANDOCUMENT_extracted_payload",
+  "description": "Kết quả map theo từng vùng template: OCR (text/confidence), OMR (checked/fill_ratio), kèm _validation/_raw.",
+  "type": "object",
+  "additionalProperties": true,
+  "$defs": {
+    "textField": {
+      "type": "object",
+      "required": ["text", "confidence"],
+      "properties": {
+        "text": { "type": "string" },
+        "confidence": { "type": "number" }
+      }
+    },
+    "markField": {
+      "type": "object",
+      "required": ["checked", "fill_ratio"],
+      "properties": {
+        "checked": { "type": "boolean" },
+        "fill_ratio": { "type": "number" },
+        "threshold": { "type": "number" }
+      }
+    }
+  }
+}

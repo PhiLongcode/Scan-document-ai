@@ -1,0 +1,47 @@
+{
+  "$comment": "Tọa độ tương đối sau bước căn chỉnh + tiền xử lý (0–1). Chỉnh lại bbox theo form thực tế của bạn.",
+  "template_id": "default",
+  "version": 1,
+  "zones": [
+    {
+      "name": "ho_ten",
+      "kind": "text",
+      "x": 0.12,
+      "y": 0.18,
+      "w": 0.76,
+      "h": 0.06
+    },
+    {
+      "name": "ngay_sinh",
+      "kind": "text",
+      "x": 0.12,
+      "y": 0.26,
+      "w": 0.36,
+      "h": 0.05
+    },
+    {
+      "name": "cccd",
+      "kind": "text",
+      "x": 0.12,
+      "y": 0.34,
+      "w": 0.5,
+      "h": 0.05
+    },
+    {
+      "name": "gioi_tinh_nam",
+      "kind": "mark",
+      "x": 0.55,
+      "y": 0.43,
+      "w": 0.04,
+      "h": 0.035
+    },
+    {
+      "name": "gioi_tinh_nu",
+      "kind": "mark",
+      "x": 0.62,
+      "y": 0.43,
+      "w": 0.04,
+      "h": 0.035
+    }
+  ]
+}

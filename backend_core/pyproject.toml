@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "backend-core"
+version = "0.1.0"
+description = "Domain and application core for scan document pipeline (framework-agnostic)"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26",
+  "opencv-python-headless>=4.8,<5",
+  "sqlalchemy>=2.0",
+  "psycopg2-binary>=2.9",
+]
+
+[project.optional-dependencies]
+paddle = ["paddlepaddle", "paddleocr"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
