@@ -11,6 +11,7 @@ from backend_core.infrastructure.persistence.repository import SqlAlchemySubmiss
 from scandocument_api.celery_app import celery_app
 from scandocument_api.composition.container import build_process_submission
 from scandocument_api.deps import get_container, get_session_factory
+from scandocument_api.realtime import publish_event
 
 
 def _run_use_case(uc: ProcessSubmission, submission_id: UUID) -> None:
@@ -29,6 +30,13 @@ def process_submission_task(submission_id: str) -> None:
             session.rollback()
             raise
         session.commit()
+        publish_event(
+            {
+                "type": "submission_updated",
+                "submission_id": submission_id,
+                "status": SubmissionStatus.COMPLETED.value,
+            }
+        )
     except Exception as exc:  # noqa: BLE001
         session.rollback()
         err_session = factory()
@@ -40,6 +48,13 @@ def process_submission_task(submission_id: str) -> None:
                 message=f"{exc!s}\n{traceback.format_exc()}",
             )
             err_session.commit()
+            publish_event(
+                {
+                    "type": "submission_updated",
+                    "submission_id": submission_id,
+                    "status": SubmissionStatus.FAILED.value,
+                }
+            )
         finally:
             err_session.close()
         raise

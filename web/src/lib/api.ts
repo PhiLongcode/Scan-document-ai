@@ -23,6 +23,20 @@ export function submissionFileUrl(id: string) {
   return `${base()}/v1/submissions/${id}/file`;
 }
 
+export async function detectDocumentBlob(file: Blob) {
+  const fd = new FormData();
+  fd.append("file", file);
+  const res = await fetch(`${base()}/v1/tools/detect-document`, {
+    method: "POST",
+    body: fd,
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json() as Promise<{
+    normalized: { x: number; y: number; w: number; h: number; confidence: number };
+    quad_normalized: number[][] | null;
+  }>;
+}
+
 export async function patchSubmission(id: string, extracted_patch: Record<string, unknown>) {
   const res = await fetch(`${base()}/v1/submissions/${id}`, {
     method: "PATCH",

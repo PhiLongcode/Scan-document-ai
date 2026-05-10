@@ -11,10 +11,13 @@ from sqlalchemy.orm import Session
 
 from backend_core.domain.submission import Submission
 from backend_core.domain.validation import collect_validation_warnings
+from backend_core.infrastructure.image.upload_compress import compress_image_bytes
 from backend_core.infrastructure.persistence.repository import SqlAlchemySubmissionRepository
 
 from scandocument_api.composition.container import Container
 from scandocument_api.deps import get_container_dep, get_session
+from scandocument_api.realtime import publish_event
+from scandocument_api.settings import get_settings
 from scandocument_api.tasks import process_submission_task
 
 router = APIRouter(prefix="/v1/submissions", tags=["submissions"])
@@ -65,10 +68,25 @@ async def upload_submission(
     if not data:
         raise HTTPException(status_code=400, detail="Empty file")
 
+    settings = get_settings()
+    data = compress_image_bytes(
+        data,
+        max_long_edge=settings.upload_max_long_edge,
+        jpeg_quality=settings.upload_jpeg_quality,
+    )
+
     storage_key = container.image_store().put(data)
     repo = SqlAlchemySubmissionRepository(session)
     sub = repo.add(storage_key)
     session.commit()
+
+    publish_event(
+        {
+            "type": "submission_new",
+            "submission_id": str(sub.id),
+            "status": sub.status.value,
+        }
+    )
 
     process_submission_task.delay(str(sub.id))
     return SubmissionOut.from_domain(sub)

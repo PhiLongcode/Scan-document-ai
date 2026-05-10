@@ -12,6 +12,8 @@ from scandocument_api.deps import get_engine
 from scandocument_api.routes.export import router as export_router
 from scandocument_api.routes.submissions import router as submissions_router
 from scandocument_api.routes.templates import router as templates_router
+from scandocument_api.routes.events import router as events_router
+from scandocument_api.routes.tools import router as tools_router
 from scandocument_api.settings import get_settings
 
 
@@ -46,6 +48,8 @@ app.add_middleware(
 app.include_router(submissions_router)
 app.include_router(templates_router)
 app.include_router(export_router)
+app.include_router(tools_router)
+app.include_router(events_router)
 
 
 @app.get("/health")

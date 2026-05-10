@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg2://scandoc:scandoc@localhost:5432/scandocument"
     redis_url: str = "redis://localhost:6379/0"
     upload_root: Path = Path("./data/uploads")
+    # Nén JPEG + resize trước khi lưu (S3/MinIO/local)
+    upload_max_long_edge: int = 1600
+    upload_jpeg_quality: int = 82
+
     ocr_engine: str = "mock"
 
     template_path: Path = Path("./config/templates/default.template.json")
