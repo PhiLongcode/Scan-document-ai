@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "ScanDocument",
+    "slug": "scandocument",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0d1117"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.scandocument.mobile",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Cần camera để chụp tài liệu và tự động nhận dạng",
+        "NSPhotoLibraryUsageDescription": "Cần truy cập thư viện ảnh để lưu tài liệu đã chụp"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0d1117"
+      },
+      "edgeToEdgeEnabled": true,
+      "package": "com.scandocument.mobile",
+      "permissions": [
+        "CAMERA"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Cần camera để chụp tài liệu và tự động nhận dạng"
+        }
+      ],
+      "expo-sqlite"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "your-project-id"
+      }
+    }
+  }
+}

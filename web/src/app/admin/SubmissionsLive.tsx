@@ -2,10 +2,24 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-
 import { fetchSubmissions } from "@/lib/api";
+import StatCard from "@/components/StatCard";
 
-type Row = { id: string; status: string };
+type Row = { id: string; status: string; created_at?: string };
+
+const STATUS_LABEL: Record<string, string> = {
+  received: "Đã nhận",
+  processing: "Đang xử lý",
+  completed: "Hoàn thành",
+  failed: "Lỗi",
+};
+
+const STATUS_CONFIG: Record<string, { bg: string; color: string }> = {
+  received: { bg: "var(--color-primary-light)", color: "var(--color-primary)" },
+  processing: { bg: "var(--color-primary-light)", color: "var(--color-primary)" },
+  completed: { bg: "var(--color-success-light)", color: "var(--color-success)" },
+  failed: { bg: "var(--color-danger-light)", color: "var(--color-danger)" },
+};
 
 export function SubmissionsLive() {
   const [items, setItems] = useState<Row[]>([]);
@@ -28,65 +42,228 @@ export function SubmissionsLive() {
   useEffect(() => {
     const base = process.env.NEXT_PUBLIC_SCAN_API ?? "http://127.0.0.1:8000";
     const es = new EventSource(`${base}/v1/events/stream`);
-    es.onmessage = () => {
-      void load();
-    };
-    es.onerror = () => {
-      /* SSE reconnect tự xử lý ở trình duyệt */
-    };
+    es.onmessage = () => void load();
+    es.onerror = () => {};
     return () => es.close();
   }, [load]);
 
+  const totalCount = items.length;
+  const completedCount = items.filter((s) => s.status === "completed").length;
+  const pendingCount = items.filter((s) => s.status === "received" || s.status === "processing").length;
+  const failedCount = items.filter((s) => s.status === "failed").length;
+
   return (
-    <main className="mx-auto max-w-5xl px-6 py-8">
-      <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className="dashboard">
+      <div className="dashboard-header">
         <div>
-          <p className="text-sm uppercase tracking-wide text-zinc-500">SCANDOCUMENT</p>
-          <h1 className="text-2xl font-semibold text-zinc-900">Đối soát phiếu</h1>
-          <p className="text-xs text-teal-700">Đồng bộ gần realtime (SSE) — chụp trên điện thoại sẽ hiện sau khi upload/OCR.</p>
+          <p className="dashboard-label">SCANDOCUMENT</p>
+          <h1 className="section-title" style={{ fontSize: 24 }}>Đối soát phiếu</h1>
+          <p className="dashboard-hint">
+            Đồng bộ gần realtime (SSE) — chụp trên điện thoại sẽ hiện sau khi upload/OCR.
+          </p>
         </div>
-        <div className="flex flex-wrap gap-3 text-sm">
-          <Link className="rounded-md border border-zinc-300 px-3 py-2" href="/admin/template-editor">
+        <div className="dashboard-shortcuts">
+          <Link href="/admin/template-editor" className="btn-outline">
             Thiết kế template
           </Link>
-          <Link className="rounded-md bg-zinc-900 px-3 py-2 text-white" href="/">
-            Về landing
-          </Link>
           <a
-            className="rounded-md border border-zinc-300 px-3 py-2"
+            className="btn-outline"
             href={`${process.env.NEXT_PUBLIC_SCAN_API ?? "http://127.0.0.1:8000"}/v1/export/submissions.xlsx`}
           >
             Xuất XLSX
           </a>
+          <a
+            className="btn-outline"
+            href={`${process.env.NEXT_PUBLIC_SCAN_API ?? "http://127.0.0.1:8000"}/v1/export/submissions.csv`}
+          >
+            Xuất CSV
+          </a>
         </div>
       </div>
 
-      {error ? <p className="mb-4 text-sm text-red-600">{error}</p> : null}
+      <div className="stats-row">
+        <StatCard value={totalCount} label="Tổng số phiếu" variant="blue" />
+        <StatCard value={completedCount} label="Đã xử lý" variant="green" />
+        <StatCard value={pendingCount} label="Đang chờ" variant="blue" />
+        <StatCard value={failedCount} label="Lỗi" variant="red" />
+      </div>
 
-      <section className="overflow-hidden rounded-lg border border-zinc-200">
-        <table className="w-full text-sm">
-          <thead className="bg-zinc-50 text-left text-xs uppercase tracking-wide text-zinc-600">
-            <tr>
-              <th className="px-4 py-3 font-medium">ID</th>
-              <th className="px-4 py-3 font-medium">Trạng thái</th>
-              <th className="px-4 py-3 font-medium"></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-100">
-            {items.map((s) => (
-              <tr key={s.id}>
-                <td className="px-4 py-3 font-mono text-xs">{s.id}</td>
-                <td className="px-4 py-3 capitalize">{s.status}</td>
-                <td className="px-4 py-3 text-right">
-                  <Link className="text-teal-700 underline" href={`/admin/submissions/${s.id}`}>
-                    Kiểm tra
-                  </Link>
-                </td>
+      {error && (
+        <div className="error-box">
+          <p>{error}</p>
+          <button className="btn-primary" onClick={load} style={{ padding: "6px 16px", fontSize: 13 }}>
+            Thử lại
+          </button>
+        </div>
+      )}
+
+      <div className="card-static">
+        <h3 className="section-title" style={{ marginBottom: "var(--space-4)" }}>
+          Danh sách phiếu
+        </h3>
+        <div className="table-wrapper">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Trạng thái</th>
+                <th>Thời gian</th>
+                <th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-    </main>
+            </thead>
+            <tbody>
+              {items.map((s) => {
+                const sc = STATUS_CONFIG[s.status] ?? STATUS_CONFIG.received;
+                return (
+                  <tr key={s.id}>
+                    <td className="table-id">{s.id.slice(0, 12)}</td>
+                    <td>
+                      <span
+                        className="status-badge"
+                        style={{ background: sc.bg, color: sc.color }}
+                      >
+                        {STATUS_LABEL[s.status] ?? s.status}
+                      </span>
+                    </td>
+                    <td className="table-time">
+                      {s.created_at ? new Date(s.created_at).toLocaleString("vi-VN") : "—"}
+                    </td>
+                    <td className="table-action">
+                      <Link href={`/admin/submissions/${s.id}`}>
+                        Kiểm tra →
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+              {items.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="table-empty">
+                    Chưa có phiếu nào. Upload ảnh từ điện thoại để bắt đầu.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <style jsx>{`
+        .dashboard {
+          max-width: 1200px;
+          margin: 0 auto;
+        }
+        .dashboard-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: var(--space-4);
+          margin-bottom: var(--space-6);
+          flex-wrap: wrap;
+        }
+        .dashboard-label {
+          font-size: 12px;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: var(--color-text-secondary);
+          margin: 0 0 var(--space-1);
+        }
+        .dashboard-hint {
+          font-size: 13px;
+          color: var(--color-text-secondary);
+          margin: var(--space-1) 0 0;
+        }
+        .dashboard-shortcuts {
+          display: flex;
+          gap: var(--space-3);
+          flex-wrap: wrap;
+        }
+        .stats-row {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: var(--space-4);
+          margin-bottom: var(--space-6);
+        }
+        .error-box {
+          background: var(--color-danger-light);
+          border-radius: var(--border-radius-md);
+          padding: var(--space-4);
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: var(--space-4);
+          color: var(--color-danger);
+          font-size: 14px;
+        }
+        .error-box p { margin: 0; }
+        .table-wrapper {
+          overflow-x: auto;
+        }
+        .table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 14px;
+        }
+        .table thead tr {
+          border-bottom: 1px solid var(--color-border);
+        }
+        .table th {
+          text-align: left;
+          padding: var(--space-3) var(--space-4);
+          font-size: 12px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.03em;
+          color: var(--color-text-secondary);
+        }
+        .table tbody tr {
+          border-bottom: 1px solid var(--color-border);
+          transition: background 0.1s ease;
+        }
+        .table tbody tr:hover {
+          background: var(--color-primary-light);
+        }
+        .table td {
+          padding: var(--space-3) var(--space-4);
+        }
+        .table-id {
+          font-family: monospace;
+          font-size: 13px;
+          color: var(--color-text-primary);
+        }
+        .status-badge {
+          display: inline-block;
+          padding: 3px 10px;
+          border-radius: var(--border-radius-sm);
+          font-size: 12px;
+          font-weight: 600;
+        }
+        .table-time {
+          color: var(--color-text-secondary);
+          font-size: 13px;
+        }
+        .table-action {
+          text-align: right;
+        }
+        .table-action a {
+          color: var(--color-primary);
+          font-weight: 600;
+          font-size: 13px;
+        }
+        .table-empty {
+          text-align: center;
+          padding: 40px var(--space-4) !important;
+          color: var(--color-text-secondary);
+        }
+        @media (max-width: 768px) {
+          .stats-row {
+            grid-template-columns: repeat(2, 1fr);
+          }
+          .dashboard-header {
+            flex-direction: column;
+          }
+        }
+      `}</style>
+    </div>
   );
 }

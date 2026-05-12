@@ -1,108 +1,141 @@
-import Image from "next/image";
+"use client";
+
+import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <div className="absolute right-8 top-8">
-        <a className="text-sm font-medium text-teal-700 underline" href="/admin">
-          Mở Admin đối soát
-        </a>
-      </div>
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="landing">
+      <section className="hero">
+        <div className="hero-badge">ScanDocument v1.0</div>
+        <h1 className="hero-title">
+          Số hoá tài liệu <br />
+          <span className="hero-highlight">thông minh & tự động</span>
+        </h1>
+        <p className="hero-desc">
+          Chụp tài liệu trên điện thoại, OCR nhận dạng tự động, đối soát và xuất dữ liệu
+          nhanh chóng. Giải pháp toàn diện cho việc số hoá giấy tờ.
+        </p>
+        <div className="hero-actions">
+          <Link href="/admin" className="btn-primary" style={{ display: "inline-block", textDecoration: "none", padding: "12px 32px", fontSize: "15px" }}>
+            Mở bảng đối soát
+          </Link>
+          <Link href="/admin/template-editor" className="btn-outline" style={{ display: "inline-block", textDecoration: "none", padding: "12px 32px", fontSize: "15px" }}>
+            Thiết kế template
+          </Link>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </section>
+
+      <section className="features">
+        <div className="card feature-card">
+          <div className="feature-icon feature-icon-blue">📷</div>
+          <h3 className="feature-title">Chụp tài liệu</h3>
+          <p className="feature-desc">
+            Tự động phát hiện biên tài liệu, chụp hàng loạt với chế độ auto-capture
+            thông minh trên điện thoại.
+          </p>
+        </div>
+
+        <div className="card feature-card">
+          <div className="feature-icon feature-icon-green">🔍</div>
+          <h3 className="feature-title">OCR tự động</h3>
+          <p className="feature-desc">
+            Nhận dạng chữ viết, đánh dấu ô tick, trích xuất dữ liệu từ form mẫu
+            bằng AI và OpenCV.
+          </p>
+        </div>
+
+        <div className="card feature-card">
+          <div className="feature-icon feature-icon-red">✅</div>
+          <h3 className="feature-title">Đối soát nhanh</h3>
+          <p className="feature-desc">
+            Kiểm tra kết quả OCR, chỉnh sửa trực tiếp, cảnh báo lỗi tự động.
+            Xuất dữ liệu ra CSV, XLSX, JSON.
+          </p>
+        </div>
+      </section>
+
+      <style jsx>{`
+        .landing {
+          max-width: 1000px;
+          margin: 0 auto;
+        }
+        .hero {
+          text-align: center;
+          padding: var(--space-8) 0 60px;
+        }
+        .hero-badge {
+          display: inline-block;
+          background: var(--color-primary-light);
+          color: var(--color-primary);
+          padding: var(--space-1) var(--space-4);
+          border-radius: 100px;
+          font-size: 13px;
+          font-weight: 600;
+          margin-bottom: var(--space-5);
+        }
+        .hero-title {
+          font-size: 40px;
+          font-weight: 700;
+          line-height: 1.2;
+          color: var(--color-text-primary);
+          margin: 0 0 var(--space-5);
+        }
+        .hero-highlight {
+          color: var(--color-primary);
+        }
+        .hero-desc {
+          font-size: 16px;
+          color: var(--color-text-secondary);
+          line-height: 1.7;
+          max-width: 560px;
+          margin: 0 auto var(--space-6);
+        }
+        .hero-actions {
+          display: flex;
+          gap: var(--space-4);
+          justify-content: center;
+          flex-wrap: wrap;
+        }
+        .features {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: var(--space-6);
+          padding-bottom: 60px;
+        }
+        .feature-card {
+          text-align: center;
+          cursor: default;
+        }
+        .feature-icon {
+          width: 56px;
+          height: 56px;
+          border-radius: var(--border-radius-md);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 24px;
+          margin: 0 auto var(--space-4);
+        }
+        .feature-icon-blue { background: var(--color-primary-light); }
+        .feature-icon-green { background: var(--color-success-light); }
+        .feature-icon-red { background: var(--color-danger-light); }
+        .feature-title {
+          font-size: 16px;
+          font-weight: 700;
+          color: var(--color-text-primary);
+          margin: 0 0 var(--space-2);
+        }
+        .feature-desc {
+          font-size: 13px;
+          color: var(--color-text-secondary);
+          line-height: 1.6;
+          margin: 0;
+        }
+        @media (max-width: 768px) {
+          .hero-title { font-size: 28px; }
+          .features { grid-template-columns: 1fr; }
+        }
+      `}</style>
     </div>
   );
 }
